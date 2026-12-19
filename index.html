@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>LegacyLens · Migration workspace</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7fb;
+      color: #1c2134;
+      font:
+        14px Arial,
+        sans-serif;
+    }
+    header,
+    .row,
+    button,
+    .bar,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      padding: 0 4%;
+      height: 68px;
+      background: white;
+      border-bottom: 1px solid #dedfeb;
+      gap: 46px;
+    }
+    strong {
+      font-size: 20px;
+      letter-spacing: -0.8px;
+    }
+    nav {
+      height: 100%;
+    }
+    nav button {
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      color: #687084;
+    }
+    nav .active {
+      color: #6743e6;
+      box-shadow: inset 0 -3px;
+    }
+    button,
+    select {
+      font: 600 13px Arial;
+      color: #384055;
+      cursor: pointer;
+      border: 1px solid #dcdfe9;
+      background: white;
+      border-radius: 8px;
+      padding: 10px 15px;
+      justify-content: center;
+    }
+    button:hover {
+      background: #f0edff;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .primary {
+      background: #6846ea;
+      color: white;
+      border-color: #6846ea;
+    }
+    .primary:hover {
+      background: #5231c5;
+    }
+    .right {
+      margin-left: auto;
+    }
+    main {
+      width: 92%;
+      max-width: 1360px;
+      margin: 32px auto;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -1px;
+      margin: 0 0 7px;
+    }
+    small,
+    p {
+      color: #677086;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      vertical-align: middle;
+      flex: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 23px 0 18px;
+    }
+    section,
+    dialog {
+      border: 1px solid #dfe1ec;
+      border-radius: 13px;
+      background: white;
+      min-width: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 4px #22224305;
+    }
+    .bar {
+      padding: 13px 18px;
+      min-height: 58px;
+      border-bottom: 1px solid #e8eaf1;
+      font-weight: bold;
+    }
+    .bar button {
+      padding: 6px;
+      border: 0;
+      color: #61697c;
+    }
+    .badge {
+      font: 600 11px Arial;
+      padding: 5px 8px;
+      border-radius: 5px;
+      color: #6444cb;
+      background: #efebff;
+    }
+    .blue {
+      background: #e6f2ff;
+      color: #2263b2;
+    }
+    .gray {
+      background: #f1f3f8;
+      color: #59647b;
+    }
+    .pass {
+      background: #def8ed;
+      color: #077555;
+    }
+    .fail {
+      background: #ffebe9;
+      color: #bd3944;
+    }
+    pre,
+    textarea {
+      display: block;
+      font:
+        13px/19px "DejaVu Sans Mono",
+        monospace;
+      margin: 0;
+      overflow: auto;
+      width: 100%;
+      height: 311px;
+      padding: 13px 0;
+      color: #263451;
+      tab-size: 4;
+    }
+    pre div {
+      min-width: max-content;
+      padding-right: 18px;
+    }
+    pre div:hover {
+      background: #eeeaff;
+    }
+    i {
+      display: inline-block;
+      text-align: right;
+      color: #949bb0;
+      width: 38px;
+      margin-right: 20px;
+      font-style: normal;
+    }
+    em {
+      color: #7641d1;
+      font-style: normal;
+    }
+    ins {
+      color: #078265;
+      text-decoration: none;
+    }
+    u {
+      color: #165fc4;
+      text-decoration: none;
+    }
+    textarea {
+      padding: 14px;
+      border: none;
+      background: #fafaff;
+    }
+    .foot {
+      min-height: 46px;
+      padding: 10px 18px;
+      background: #fbfcfe;
+      border-top: 1px solid #eceef3;
+      color: #646e83;
+      font-size: 12px;
+    }
+    .mismatch {
+      background: #fff0eb;
+      border-left: 3px solid #fa886b;
+    }
+    .stats {
+      padding: 18px 22px;
+      gap: 28px;
+    }
+    .stats b {
+      font-size: 26px;
+      letter-spacing: -1px;
+    }
+    .stats span {
+      display: block;
+      color: #687086;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .track {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+    }
+    .track a {
+      flex: 1;
+      height: 30px;
+      background: #2cba91;
+      border-radius: 3px;
+    }
+    .track a.bad {
+      background: #f27574;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: left;
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 12px 22px;
+      border-top: 1px solid #e8eaf1;
+    }
+    th {
+      background: #f9fafe;
+      color: #636d83;
+      font-size: 12px;
+    }
+    dialog {
+      width: 540px;
+      padding: 25px;
+      max-height: 85vh;
+      overflow: auto;
+    }
+    dialog::backdrop {
+      background: #17153266;
+    }
+    dialog button {
+      margin: 8px 0;
+    }
+    #notice {
+      color: #a62c47;
+      margin-top: 10px;
+    }
+    #notice:empty {
+      display: none;
+    }
+    #logo {
+      width: 33px;
+      height: 33px;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 4px 0;
+    }
+    button svg {
+      pointer-events: none;
+    }
+    #results {
+      overflow: auto;
+    }
+    #mode:before {
+      content: "● ";
+      color: #8764ea;
+    }
+    @media (max-width: 840px) {
+      header a {
+        order: 5;
+        padding-bottom: 8px;
+      }
+      header {
+        gap: 6px;
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 12px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        height: 43px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .stats {
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .track {
+        flex-basis: 100%;
+      }
+      .wrap .right {
+        margin-left: 0;
+      }
+      main {
+        margin: 19px auto;
+      }
+      .bar {
+        padding: 10px;
+        flex-wrap: wrap;
+      }
+      button {
+        padding: 9px;
+      }
+      td,
+      th {
+        padding: 10px;
+      }
+      pre {
+        font-size: 12px;
+      }
+    }
+    .tools {
+      margin-top: 18px;
+    }
+    .tools button,
+    .tools select {
+      font-size: 12px;
+    }
+    .tools button {
+      padding: 9px 12px;
+    }
+    .focus {
+      background: #e7e3ff;
+    }
+    .track {
+      min-width: 120px;
+      overflow: hidden;
+      gap: 2px;
+    }
+    .track a {
+      min-width: 0;
+    }
+    .foot {
+      flex-wrap: wrap;
+    }
+    .foot button {
+      padding: 5px 9px;
+    }
+    dialog {
+      width: min(710px, 94vw);
+    }
+    dialog table {
+      font-size: 12px;
+    }
+    dialog td {
+      padding: 10px;
+    }
+    #notice {
+      color: #6840bb;
+    }
+    #notice.error {
+      color: #b52339;
+    }
+    #notice:empty {
+      display: none;
+    }
+    #name {
+      overflow-wrap: anywhere;
+    }
+    #status {
+      max-width: 75%;
+    }
+    .rule {
+      cursor: pointer;
+    }
+    .rule:hover {
+      background: #f2f1ff;
+    }
+    .bar h2 {
+      font-size: 16px;
+    }
+    #testinput {
+      height: 120px;
+      border: 1px solid #d9dbea;
+      border-radius: 8px;
+    }
+    .tools {
+      gap: 7px;
+    }
+    #label {
+      font-size: 12px;
+      color: #645d79;
+    }
+    button:disabled {
+      cursor: wait;
+    }
+    #approve:disabled {
+      cursor: default;
+    }
+    #target:has(.detail) pre {
+      height: 195px;
+    }
+    .detail {
+      border: 1px solid #f2d9cd;
+      background: #fff9f5;
+      margin: 0 16px 12px;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 13px;
+      min-height: 104px;
+    }
+    .detail p {
+      margin: 6px 0;
+    }
+    .detail .badge {
+      overflow-wrap: anywhere;
+    }
+    .bar {
+      min-height: 60px;
+    }
+  </style>
+  <header>
+    <strong class="row"
+      ><svg id="logo" viewBox="0 0 36 36">
+        <rect width="36" height="36" rx="10" fill="#6945ec" />
+        <path
+          d="M6 22l12 7 12-7M6 17l12 7 12-7"
+          stroke="white"
+          stroke-width="2"
+          fill="none"
+        />
+        <path fill="white" d="M6 12l12-7 12 7-12 7z" /></svg
+      >LegacyLens</strong
+    >
+    <nav>
+      <button class="active" onclick="location.hash='workspace'">
+        Workspace</button
+      ><button onclick="historyView()">Run history</button
+      ><button onclick="guide()">Guide</button>
+    </nav>
+    <a
+      href="/project.zip"
+      download="LegacyLens.zip"
+      style="
+        color: #6044bf;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 13px;
+      "
+      >Download project ↓</a
+    ><span class="right badge gray" id="mode">Local mode</span>
+  </header>
+  <main id="workspace">
+    <div class="row wrap">
+      <div>
+        <h1>Migration workspace</h1>
+        <small
+          >Translate COBOL to Python and compare both programs on the same
+          inputs.</small
+        >
+      </div>
+      <button class="right" data-icon="upload" onclick="upload()">
+        Import COBOL</button
+      ><button class="primary" data-icon="play" id="verify" onclick="run()">
+        Run verification
+      </button>
+    </div>
+    <div class="tools row wrap">
+      <select
+        id="example"
+        aria-label="Example module"
+        onchange="choose(this.value)"
+      >
+        <option value="loan_check">Loan eligibility</option>
+        <option value="shipping">Shipping tiers</option>
+        <option value="discount">Age discount</option>
+        <option value="custom" hidden>Custom module</option></select
+      ><button onclick="run('local')">Local translation</button
+      ><button onclick="mapping()" id="rules">Business rules</button
+      ><button onclick="tests()" id="custom">Test inputs</button
+      ><button onclick="repair()" id="fix" class="right">
+        Repair failures
+      </button>
+    </div>
+    <div id="notice" role="status"></div>
+    <div class="grid">
+      <section>
+        <div class="bar">
+          <span class="badge blue">COBOL</span
+          ><span id="name">loan_check.cob</span
+          ><button
+            class="right"
+            title="Copy COBOL"
+            data-icon="copy"
+            onclick="copyCode(source)"
+          ></button>
+        </div>
+        <pre id="original"></pre>
+        <div class="foot row">
+          Original source <span class="right" id="lines"></span>
+        </div>
+      </section>
+      <section>
+        <div class="bar">
+          <span class="badge">Python</span><span id="pyname">loan_check.py</span
+          ><button
+            class="right"
+            id="edit"
+            data-icon="edit"
+            onclick="editCode()"
+          >
+            Edit</button
+          ><button
+            title="Copy Python"
+            data-icon="copy"
+            onclick="copyCode(editing?$('editor').value:candidate)"
+          ></button>
+        </div>
+        <div id="target"></div>
+        <div class="foot row">
+          <span id="status">Draft</span
+          ><button
+            class="right"
+            style="padding: 4px 9px"
+            onclick="ai()"
+            data-icon="spark"
+          >
+            Gemini
+          </button>
+        </div>
+      </section>
+    </div>
+    <section>
+      <div class="bar">
+        <span data-icon="shield" style="color: #7248ea"></span>
+        <h2>Verification results</h2>
+        <span id="summary" class="badge gray"></span
+        ><select
+          aria-label="Filter tests"
+          class="right"
+          id="filter"
+          onchange="render()"
+        >
+          <option>All tests</option>
+          <option>Failed</option>
+          <option>Passed</option>
+        </select>
+      </div>
+      <div id="results"></div>
+    </section>
+    <div class="row wrap" style="margin: 18px 0">
+      <button onclick="historyView()">Compare runs</button
+      ><button onclick="save()" id="report">Export report</button
+      ><button class="right" onclick="reject()">Reject draft</button
+      ><button id="approve" class="primary" onclick="approveDraft()">
+        Approve & download
+      </button>
+    </div>
+  </main>
+  <dialog id="modal"></dialog>
+  <script src="/app.js"></script>
+</html>
